@@ -72,13 +72,20 @@
   .toggle .dot{width:10px;height:10px;border-radius:50%;background:var(--line);flex:none}
   .toggle[aria-pressed="true"]{color:var(--ink);border-color:var(--pink)}
   .toggle[aria-pressed="true"] .dot{background:var(--pink)}
-  .play-all{margin-left:auto;display:inline-flex;align-items:center;gap:8px;border:none;
-    background:var(--pink);color:#fff;border-radius:999px;padding:9px 18px;
-    font-size:15px;font-weight:800;min-height:44px;box-shadow:var(--shadow)}
+  .play-actions{margin-left:auto;display:inline-flex;flex-wrap:wrap;gap:8px;
+    justify-content:flex-end;max-width:100%}
+  .back-to-menu{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--pink);
+    background:var(--surface);color:var(--pink);border-radius:999px;padding:9px 14px;
+    font-size:14px;font-weight:800;min-height:44px;white-space:nowrap}
+  .back-to-menu svg{width:16px;height:16px;flex:none}
+  .play-all{display:inline-flex;align-items:center;gap:8px;border:none;
+    background:var(--pink);color:#fff;border-radius:999px;padding:9px 16px;
+    font-size:15px;font-weight:800;min-height:44px;box-shadow:var(--shadow);white-space:nowrap}
   .play-all svg{width:18px;height:18px}
   .play-all.playing{background:var(--ink)}
 
-  .menu-title{font-size:17px;font-weight:800;margin:22px 2px 10px}
+  .menu-title{font-size:17px;font-weight:800;margin:22px 2px 10px;scroll-margin-top:185px}
+  @media(min-width:900px){.menu-title{scroll-margin-top:140px}}
   .scene-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   @media(min-width:640px){.scene-grid{grid-template-columns:repeat(3,1fr)}}
   @media(min-width:860px){.scene-grid{grid-template-columns:repeat(4,1fr)}}
@@ -163,11 +170,14 @@
     <div class="toggles">
       <button class="toggle" id="repeatToggle" aria-pressed="true"><span class="dot"></span>2回ずつ読む</button>
       <button class="toggle" id="jaToggle" aria-pressed="true"><span class="dot"></span>カタカナ・日本語</button>
-      <button class="play-all" id="playAll"></button>
+      <span class="play-actions">
+        <button class="back-to-menu" id="backToMenu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>メニューに戻る</button>
+        <button class="play-all" id="playAll"></button>
+      </span>
     </div>
   </div>
 
-  <h2 class="menu-title">場面を選ぶ</h2>
+  <h2 class="menu-title" id="sceneMenu">場面を選ぶ</h2>
   <nav class="scene-grid" id="sceneGrid" aria-label="場面"></nav>
 
   <main id="main"></main>
@@ -528,6 +538,11 @@ playAllBtn.addEventListener("click", function(){
   var list = visiblePhrases();
   if (!list.length){ showStatus("再生するフレーズがありません"); return; }
   startQueue(list, true, state.scene==="s20" && !state.query);
+});
+document.getElementById("backToMenu").addEventListener("click", function(){
+  stopPlayback();
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.getElementById("sceneMenu").scrollIntoView({behavior: reduce ? "auto" : "smooth", block:"start"});
 });
 var repeatToggle = document.getElementById("repeatToggle");
 repeatToggle.addEventListener("click", function(){
